@@ -11,3 +11,4 @@ expression feriados_rj =
 		    Tipos
 
 	annotation PBI_ResultType = Table
+
