@@ -64,4 +64,4 @@ Filtros em todas as páginas: período, unidade e convênio. Em todo título, o 
 | `*.csv` | Dados extraídos em 11/12/2026, período 02/01/2025 a 10/12/2026 |
 | `Transcripts (Raw)/` | Transcrições cruas das reuniões (bronze) |
 | `Knowledge (Silver)/` | Atas e regras aprovadas (silver) |
-| `.claude/skills/` | Como fazer: `modelagem-de-dados`, `tabela-calendario` |
+| `.claude/skills/` | Como fazer: `modelagem-de-dados`, `tabela-calendario`, `bus-matrix` |

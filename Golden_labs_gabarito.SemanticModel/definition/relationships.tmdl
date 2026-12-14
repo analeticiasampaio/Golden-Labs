@@ -1,50 +1,23 @@
-relationship 9effb71f-7621-4e55-a084-f756780680d0
-	joinOnDateBehavior: datePartOnly
-	fromColumn: d_convenio.'Início do Contrato'
-	toColumn: LocalDateTable_62f778a3-1092-4e43-8a23-190fd342d343.Date
+relationship f_atendimento_d_paciente
+	fromColumn: f_atendimento.'ID Paciente'
+	toColumn: d_paciente.'ID Paciente'
 
-relationship fec15a8e-2547-44fe-888b-0d964f8820af
-	joinOnDateBehavior: datePartOnly
-	fromColumn: d_convenio.'Fim do Contrato'
-	toColumn: LocalDateTable_a577edd2-9f2f-494c-a158-443c795c06f3.Date
+relationship f_atendimento_d_unidade
+	fromColumn: f_atendimento.'ID Unidade'
+	toColumn: d_unidade.'ID Unidade'
 
-relationship 41b1d786-37f3-43c8-be2f-a69f5c737931
-	joinOnDateBehavior: datePartOnly
-	fromColumn: d_paciente.'Data de Nascimento'
-	toColumn: LocalDateTable_c250bbbd-1847-44ab-ae19-12fc9d69eb49.Date
+relationship f_atendimento_d_recepcionista
+	fromColumn: f_atendimento.'ID Recepcionista'
+	toColumn: d_recepcionista.'ID Recepcionista'
 
-relationship 0006b440-9b99-405a-a57b-85edbdd1c5d5
-	joinOnDateBehavior: datePartOnly
-	fromColumn: d_recepcionista.'Data de Admissão'
-	toColumn: LocalDateTable_13ed4ca4-736e-4b14-bfac-e80768086ea2.Date
+relationship f_atendimento_d_convenio
+	fromColumn: f_atendimento.'ID Convênio'
+	toColumn: d_convenio.'ID Convênio'
 
-relationship a1e6e89b-51fb-4a50-8a9b-af48f1c1ee20
-	joinOnDateBehavior: datePartOnly
-	fromColumn: d_recepcionista.'Data de Desligamento'
-	toColumn: LocalDateTable_80afd137-ed7a-4a1b-a763-e721810955c6.Date
+relationship f_atendimento_d_procedimento
+	fromColumn: f_atendimento.'ID Procedimento'
+	toColumn: d_procedimento.'ID Procedimento'
 
-relationship 122447b7-e070-4686-8e38-6dc4682f0a0c
-	joinOnDateBehavior: datePartOnly
-	fromColumn: d_unidade.'Data de Inauguração'
-	toColumn: LocalDateTable_d32adc7a-c53d-4ab5-a023-4c7406e1d1f4.Date
-
-relationship 3a934695-068b-4930-b51f-33783fd63d8b
-	joinOnDateBehavior: datePartOnly
-	fromColumn: f_atendimento.'Data/Hora Atendimento'
-	toColumn: LocalDateTable_e268c953-c3cf-44d8-9168-a3d254287e8a.Date
-
-relationship e656c2dc-b9b2-4806-b123-0381d19d693d
-	joinOnDateBehavior: datePartOnly
-	fromColumn: f_atendimento.'Data/Hora Liberação'
-	toColumn: LocalDateTable_4caf6302-acd8-4979-a8f2-54f7fa3858f2.Date
-
-relationship 9305b6d5-c9d1-4e5b-9216-3fa39dde90f3
-	joinOnDateBehavior: datePartOnly
-	fromColumn: f_meta.Mês
-	toColumn: LocalDateTable_49da7fb7-9112-4e74-a9b3-759ef984b36a.Date
-
-relationship 273aa6da-0aa0-4b11-b0ea-ce411d023ecc
-	joinOnDateBehavior: datePartOnly
-	fromColumn: feriados_rj.Data
-	toColumn: LocalDateTable_b1b17941-be23-4264-8442-8005a96cea15.Date
-
+relationship f_meta_d_unidade
+	fromColumn: f_meta.'ID Unidade'
+	toColumn: d_unidade.'ID Unidade'

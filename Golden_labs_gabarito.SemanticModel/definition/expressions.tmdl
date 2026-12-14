@@ -1,0 +1,13 @@
+expression PastaDados = "C:\Users\Utilizador\Documents\Obsidian\Second Brain\01 Projects\Conferences\Jornada de Dados\Golden Labs - Dataset\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+	annotation PBI_ResultType = Text
+
+expression feriados_rj =
+		let
+		    Fonte = Csv.Document(File.Contents(PastaDados & "feriados_rj.csv"), [Delimiter = ",", Columns = 3, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Cabecalhos = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+		    Tipos = Table.TransformColumnTypes(Cabecalhos, {{"Data", type date}, {"Feriado", type text}, {"Abrangência", type text}})
+		in
+		    Tipos
+
+	annotation PBI_ResultType = Table

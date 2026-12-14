@@ -133,7 +133,8 @@ Não crie medidas nesta skill. Medida é a etapa seguinte, depois que o modelo f
 
 - Indentação com **tab**, nunca espaço. Um nível a mais para cada propriedade dentro do objeto.
 - Objeto novo não precisa de `lineageTag`: o Desktop cria ao abrir.
-- Não mexa em `.pbi/cache.abf`, `localSettings.json` nem em arquivos do relatório.
+- Não mexa em `.pbi/cache.abf`, `localSettings.json` nem em arquivos do relatório. **Exceção:** veja "Mudança de tipo incompatível" abaixo.
+- **Mudança de tipo incompatível** (texto ou número → data, por exemplo `d_paciente[Data de Cadastro]` de Int64 para data): o `cache.abf` ainda guarda os dados antigos, e o Desktop não abre o PBIP (`Datatype conversion failed ... Value: '20200116'`). Com o Desktop **fechado** e a confirmação da pessoa, renomeie `.pbi/cache.abf` para `cache.abf.bak`. O modelo abre vazio: peça para clicar em **Atualizar**. Depois de conferir o número, o `.bak` pode ser apagado (ele está no `.gitignore`). Mudanças compatíveis (Int64 → decimal) não precisam disso.
 - Ao renomear ou remover uma coluna, procure o nome em todos os `.tmdl` e no relatório (`*.Report/definition`) antes. Visual apontando para coluna que não existe fica quebrado.
 
 ## Gate: como entregar
@@ -147,6 +148,6 @@ Não crie medidas nesta skill. Medida é a etapa seguinte, depois que o modelo f
 **Depois de editar:**
 
 1. Liste os arquivos alterados e peça para a pessoa conferir o **diff no Git** antes do commit.
-2. Peça para abrir o PBIP no Desktop: se houver erro de sintaxe, o Desktop mostra a linha.
+2. Se alguma coluna mudou para um tipo incompatível, avise **antes** que o `cache.abf` precisa ser renomeado (veja as regras de edição). Peça para abrir o PBIP no Desktop: se houver erro de sintaxe, o Desktop mostra a linha.
 3. Peça para conferir **um número** num visual simples: soma de `Valor` em 2025 = **R$ 4.237.874,85** (o critério de aceite da CFO). Se não bater, os tipos ou a leitura do CSV estão errados.
 4. Sugira a mensagem de commit, por exemplo: `modelo: star schema, tipos corrigidos, sem auto date/time`.

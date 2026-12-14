@@ -5,10 +5,10 @@ table d_procedimento
 		dataType: int64
 		formatString: 0
 		lineageTag: b093a15c-23d5-4451-b956-11e07539b560
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: ID Procedimento
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column Procedimento
 		dataType: string
@@ -54,10 +54,10 @@ table d_procedimento
 		dataType: int64
 		formatString: 0
 		lineageTag: acff6022-6ea5-430d-9458-cbcd84777386
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: Prazo (dias úteis)
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column Realização
 		dataType: string
@@ -76,13 +76,13 @@ table d_procedimento
 		annotation SummarizationSetBy = Automatic
 
 	column 'Preço Particular (R$)'
-		dataType: int64
-		formatString: 0
+		dataType: decimal
+		formatString: \R$ #,0.00
 		lineageTag: 0e570892-3321-40b4-b163-bf9b683961d2
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: Preço Particular (R$)
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column Status
 		dataType: string
@@ -96,11 +96,12 @@ table d_procedimento
 		mode: import
 		source =
 				let
-				    Source = Csv.Document(File.Contents("C:\Users\Utilizador\Documents\Obsidian\Second Brain\01 Projects\Conferences\Jornada de Dados\Golden Labs - Dataset\d_procedimento.csv"),[Delimiter=",", Columns=11, Encoding=65001, QuoteStyle=QuoteStyle.None]),
-				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
-				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"ID Procedimento", Int64.Type}, {"Procedimento", type text}, {"Código Interno", type text}, {"Setor", type text}, {"Material Biológico", type text}, {"Jejum", type text}, {"Prazo (dias úteis)", Int64.Type}, {"Realização", type text}, {"Complexidade", type text}, {"Preço Particular (R$)", Int64.Type}, {"Status", type text}})
+				    Fonte = Csv.Document(File.Contents(PastaDados & "d_procedimento.csv"), [Delimiter = ",", Columns = 11, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalhos = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalhos, {{"ID Procedimento", Int64.Type}, {"Procedimento", type text}, {"Código Interno", type text}, {"Setor", type text}, {"Material Biológico", type text}, {"Jejum", type text}, {"Prazo (dias úteis)", Int64.Type}, {"Realização", type text}, {"Complexidade", type text}, {"Status", type text}}),
+				    Moeda = Table.TransformColumnTypes(Tipos, {{"Preço Particular (R$)", Currency.Type}}, "pt-BR")
 				in
-				    #"Changed Type"
+				    Moeda
 
 	annotation PBI_ResultType = Table
 

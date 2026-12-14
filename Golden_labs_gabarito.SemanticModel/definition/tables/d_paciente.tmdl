@@ -16,11 +16,6 @@ table d_paciente
 		summarizeBy: none
 		sourceColumn: Data de Nascimento
 
-		variation Variation
-			isDefault
-			relationship: 41b1d786-37f3-43c8-be2f-a69f5c737931
-			defaultHierarchy: LocalDateTable_c250bbbd-1847-44ab-ae19-12fc9d69eb49.'Date Hierarchy'
-
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date
@@ -58,23 +53,34 @@ table d_paciente
 		annotation SummarizationSetBy = Automatic
 
 	column 'Data de Cadastro'
-		dataType: int64
-		formatString: 0
+		dataType: dateTime
+		formatString: Long Date
 		lineageTag: a8b73d5a-7ab2-4424-bb83-d91988afa42b
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: Data de Cadastro
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	hierarchy 'Cidade > Bairro'
+
+		level Cidade
+			column: Cidade
+
+		level Bairro
+			column: Bairro
 
 	partition d_paciente = m
 		mode: import
 		source =
 				let
-				    Source = Csv.Document(File.Contents("C:\Users\Utilizador\Documents\Obsidian\Second Brain\01 Projects\Conferences\Jornada de Dados\Golden Labs - Dataset\d_paciente.csv"),[Delimiter=",", Columns=7, Encoding=65001, QuoteStyle=QuoteStyle.None]),
-				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
-				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"ID Paciente", type text}, {"Data de Nascimento", type date}, {"Sexo", type text}, {"Bairro", type text}, {"Cidade", type text}, {"UF", type text}, {"Data de Cadastro", Int64.Type}})
+				    Fonte = Csv.Document(File.Contents(PastaDados & "d_paciente.csv"), [Delimiter = ",", Columns = 7, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalhos = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalhos, {{"ID Paciente", type text}, {"Data de Nascimento", type date}, {"Sexo", type text}, {"Bairro", type text}, {"Cidade", type text}, {"UF", type text}, {"Data de Cadastro", type text}}),
+				    #"Data de Cadastro" = Table.TransformColumns(Tipos, {{"Data de Cadastro", each Date.FromText(_, [Format = "yyyyMMdd"]), type date}})
 				in
-				    #"Changed Type"
+				    #"Data de Cadastro"
 
 	annotation PBI_ResultType = Table
 

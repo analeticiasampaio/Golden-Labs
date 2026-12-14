@@ -8,51 +8,48 @@ table f_meta
 		summarizeBy: none
 		sourceColumn: Mês
 
-		variation Variation
-			isDefault
-			relationship: 9305b6d5-c9d1-4e5b-9216-3fa39dde90f3
-			defaultHierarchy: LocalDateTable_49da7fb7-9112-4e74-a9b3-759ef984b36a.'Date Hierarchy'
-
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date
 
 	column 'ID Unidade'
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 1d1ae78f-dc9a-42ab-848c-6c646ff5cd1c
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: ID Unidade
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column 'Meta Faturamento'
-		dataType: int64
-		formatString: 0
+		dataType: decimal
+		formatString: \R$ #,0.00
 		lineageTag: 7ecf358f-ef0a-492d-8c6f-6bae67dfad51
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: Meta Faturamento
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column 'Meta Atendimentos'
 		dataType: int64
 		formatString: 0
 		lineageTag: b9036690-314e-41a1-8e14-18e29765ba6e
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: Meta Atendimentos
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	partition f_meta = m
 		mode: import
 		source =
 				let
-				    Source = Csv.Document(File.Contents("C:\Users\Utilizador\Documents\Obsidian\Second Brain\01 Projects\Conferences\Jornada de Dados\Golden Labs - Dataset\f_meta.csv"),[Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.None]),
-				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
-				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Mês", type date}, {"ID Unidade", Int64.Type}, {"Meta Faturamento", Int64.Type}, {"Meta Atendimentos", Int64.Type}})
+				    Fonte = Csv.Document(File.Contents(PastaDados & "f_meta.csv"), [Delimiter = ",", Columns = 4, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalhos = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalhos, {{"Mês", type date}, {"ID Unidade", Int64.Type}, {"Meta Atendimentos", Int64.Type}}),
+				    Moeda = Table.TransformColumnTypes(Tipos, {{"Meta Faturamento", Currency.Type}}, "pt-BR")
 				in
-				    #"Changed Type"
+				    Moeda
 
 	annotation PBI_ResultType = Table
 

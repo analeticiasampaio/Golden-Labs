@@ -5,10 +5,10 @@ table d_unidade
 		dataType: int64
 		formatString: 0
 		lineageTag: 31a0395a-4641-4b25-a95c-7b14dd45f832
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: ID Unidade
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column Unidade
 		dataType: string
@@ -57,11 +57,6 @@ table d_unidade
 		summarizeBy: none
 		sourceColumn: Data de Inauguração
 
-		variation Variation
-			isDefault
-			relationship: 122447b7-e070-4686-8e38-6dc4682f0a0c
-			defaultHierarchy: LocalDateTable_d32adc7a-c53d-4ab5-a023-4c7406e1d1f4.'Date Hierarchy'
-
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date
@@ -78,11 +73,11 @@ table d_unidade
 		mode: import
 		source =
 				let
-				    Source = Csv.Document(File.Contents("C:\Users\Utilizador\Documents\Obsidian\Second Brain\01 Projects\Conferences\Jornada de Dados\Golden Labs - Dataset\d_unidade.csv"),[Delimiter=",", Columns=8, Encoding=65001, QuoteStyle=QuoteStyle.None]),
-				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
-				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"ID Unidade", Int64.Type}, {"Unidade", type text}, {"Tipo", type text}, {"Bairro", type text}, {"Cidade", type text}, {"Zona", type text}, {"Data de Inauguração", type date}, {"Status", type text}})
+				    Fonte = Csv.Document(File.Contents(PastaDados & "d_unidade.csv"), [Delimiter = ",", Columns = 8, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalhos = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalhos, {{"ID Unidade", Int64.Type}, {"Unidade", type text}, {"Tipo", type text}, {"Bairro", type text}, {"Cidade", type text}, {"Zona", type text}, {"Data de Inauguração", type date}, {"Status", type text}})
 				in
-				    #"Changed Type"
+				    Tipos
 
 	annotation PBI_ResultType = Table
 

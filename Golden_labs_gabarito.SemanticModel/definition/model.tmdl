@@ -7,31 +7,19 @@ model Model
 		legacyRedirects
 		returnErrorValuesAsNull
 
-annotation __PBI_TimeIntelligenceEnabled = 1
+annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBI_QueryOrder = ["d_convenio","d_paciente","d_procedimento","d_recepcionista","d_unidade","f_atendimento","f_meta","feriados_rj"]
+annotation PBI_QueryOrder = ["PastaDados","d_convenio","d_paciente","d_procedimento","d_recepcionista","d_unidade","f_atendimento","f_meta","feriados_rj"]
 
 annotation PBI_ProTooling = ["DevMode"]
 
 ref table d_convenio
-ref table DateTableTemplate_bef2e06d-9a38-4688-90e7-63ed8e0cd8c3
-ref table LocalDateTable_62f778a3-1092-4e43-8a23-190fd342d343
-ref table LocalDateTable_a577edd2-9f2f-494c-a158-443c795c06f3
 ref table d_paciente
-ref table LocalDateTable_c250bbbd-1847-44ab-ae19-12fc9d69eb49
 ref table d_procedimento
 ref table d_recepcionista
-ref table LocalDateTable_13ed4ca4-736e-4b14-bfac-e80768086ea2
-ref table LocalDateTable_80afd137-ed7a-4a1b-a763-e721810955c6
 ref table d_unidade
-ref table LocalDateTable_d32adc7a-c53d-4ab5-a023-4c7406e1d1f4
 ref table f_atendimento
-ref table LocalDateTable_e268c953-c3cf-44d8-9168-a3d254287e8a
-ref table LocalDateTable_4caf6302-acd8-4979-a8f2-54f7fa3858f2
 ref table f_meta
-ref table LocalDateTable_49da7fb7-9112-4e74-a9b3-759ef984b36a
-ref table feriados_rj
-ref table LocalDateTable_b1b17941-be23-4264-8442-8005a96cea15
 
 ref cultureInfo en-US
 

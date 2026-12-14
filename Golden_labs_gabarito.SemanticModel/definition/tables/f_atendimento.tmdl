@@ -3,20 +3,17 @@ table f_atendimento
 
 	column 'Data/Hora Atendimento'
 		dataType: dateTime
+		isHidden
 		formatString: General Date
 		lineageTag: 4f4171f6-4f48-451d-aa6c-c88af286a6c5
 		summarizeBy: none
 		sourceColumn: Data/Hora Atendimento
 
-		variation Variation
-			isDefault
-			relationship: 3a934695-068b-4930-b51f-33783fd63d8b
-			defaultHierarchy: LocalDateTable_e268c953-c3cf-44d8-9168-a3d254287e8a.'Date Hierarchy'
-
 		annotation SummarizationSetBy = Automatic
 
 	column 'ID Atendimento'
 		dataType: string
+		isHidden
 		lineageTag: 09170040-4e9e-4755-a784-a1e4d060bf78
 		summarizeBy: none
 		sourceColumn: ID Atendimento
@@ -25,6 +22,7 @@ table f_atendimento
 
 	column 'ID Paciente'
 		dataType: string
+		isHidden
 		lineageTag: 050f0f13-4e27-41ed-bd4a-d6f0b25c828c
 		summarizeBy: none
 		sourceColumn: ID Paciente
@@ -33,81 +31,104 @@ table f_atendimento
 
 	column 'ID Unidade'
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: a488efbb-a712-463b-93ea-41d1375287a2
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: ID Unidade
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column 'ID Recepcionista'
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 6f3bdff6-b977-4a6c-bcbf-055ae075ec91
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: ID Recepcionista
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column 'ID Convênio'
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 567e942a-3d25-4924-b244-ae24e0b3943d
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: ID Convênio
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column 'ID Procedimento'
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 1f93c45f-e6b6-4b08-a971-66e714896111
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: ID Procedimento
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column 'Qtde Item'
 		dataType: int64
 		formatString: 0
 		lineageTag: 1f22ae9d-7ba7-464b-a81b-4fd69e3c91c8
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: Qtde Item
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column Valor
-		dataType: int64
-		formatString: 0
+		dataType: decimal
+		formatString: \R$ #,0.00
 		lineageTag: 7beb8394-2164-4868-8632-ded6d0a0bd72
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: Valor
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column 'Data/Hora Liberação'
 		dataType: dateTime
+		isHidden
 		formatString: General Date
 		lineageTag: 74487178-2b52-40db-877c-e2717bb2c5d8
 		summarizeBy: none
 		sourceColumn: Data/Hora Liberação
 
-		variation Variation
-			isDefault
-			relationship: e656c2dc-b9b2-4806-b123-0381d19d693d
-			defaultHierarchy: LocalDateTable_4caf6302-acd8-4979-a8f2-54f7fa3858f2.'Date Hierarchy'
-
 		annotation SummarizationSetBy = Automatic
+
+	column 'Data Atendimento'
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: Data Atendimento
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Data Liberação'
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: Data Liberação
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	partition f_atendimento = m
 		mode: import
 		source =
 				let
-				    Source = Csv.Document(File.Contents("C:\Users\Utilizador\Documents\Obsidian\Second Brain\01 Projects\Conferences\Jornada de Dados\Golden Labs - Dataset\f_atendimento.csv"),[Delimiter=",", Columns=10, Encoding=65001, QuoteStyle=QuoteStyle.None]),
-				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
-				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Data/Hora Atendimento", type datetime}, {"ID Atendimento", type text}, {"ID Paciente", type text}, {"ID Unidade", Int64.Type}, {"ID Recepcionista", Int64.Type}, {"ID Convênio", Int64.Type}, {"ID Procedimento", Int64.Type}, {"Qtde Item", Int64.Type}, {"Valor", Int64.Type}, {"Data/Hora Liberação", type datetime}})
+				    Fonte = Csv.Document(File.Contents(PastaDados & "f_atendimento.csv"), [Delimiter = ",", Columns = 10, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalhos = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalhos, {{"Data/Hora Atendimento", type datetime}, {"ID Atendimento", type text}, {"ID Paciente", type text}, {"ID Unidade", Int64.Type}, {"ID Recepcionista", Int64.Type}, {"ID Convênio", Int64.Type}, {"ID Procedimento", Int64.Type}, {"Qtde Item", Int64.Type}, {"Data/Hora Liberação", type datetime}}),
+				    Moeda = Table.TransformColumnTypes(Tipos, {{"Valor", Currency.Type}}, "pt-BR"),
+				    #"Data Atendimento" = Table.AddColumn(Moeda, "Data Atendimento", each DateTime.Date([#"Data/Hora Atendimento"]), type date),
+				    #"Data Liberação" = Table.AddColumn(#"Data Atendimento", "Data Liberação", each if [#"Data/Hora Liberação"] = null then null else DateTime.Date([#"Data/Hora Liberação"]), type nullable date)
 				in
-				    #"Changed Type"
+				    #"Data Liberação"
 
 	annotation PBI_ResultType = Table
 
