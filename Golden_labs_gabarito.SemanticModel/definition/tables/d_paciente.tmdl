@@ -1,0 +1,80 @@
+table d_paciente
+	lineageTag: 475431fc-4575-4875-9606-68142b400038
+
+	column 'ID Paciente'
+		dataType: string
+		lineageTag: f324d2af-611a-412b-a7a1-bd18f71ae900
+		summarizeBy: none
+		sourceColumn: ID Paciente
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Data de Nascimento'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 389d412a-6d66-4687-a6db-59e809b6f91f
+		summarizeBy: none
+		sourceColumn: Data de Nascimento
+
+		variation Variation
+			isDefault
+			relationship: 41b1d786-37f3-43c8-be2f-a69f5c737931
+			defaultHierarchy: LocalDateTable_c250bbbd-1847-44ab-ae19-12fc9d69eb49.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Sexo
+		dataType: string
+		lineageTag: 34ce9d28-5310-4957-a4bf-257af6b52940
+		summarizeBy: none
+		sourceColumn: Sexo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Bairro
+		dataType: string
+		lineageTag: d28ff2d3-d8cd-424c-9f09-66f0b962888c
+		summarizeBy: none
+		sourceColumn: Bairro
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cidade
+		dataType: string
+		lineageTag: 5f3df71f-b07b-4ea1-8897-948cadeb53ac
+		summarizeBy: none
+		sourceColumn: Cidade
+
+		annotation SummarizationSetBy = Automatic
+
+	column UF
+		dataType: string
+		lineageTag: d716bc8a-8355-4247-873b-1236baec0971
+		summarizeBy: none
+		sourceColumn: UF
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Data de Cadastro'
+		dataType: int64
+		formatString: 0
+		lineageTag: a8b73d5a-7ab2-4424-bb83-d91988afa42b
+		summarizeBy: sum
+		sourceColumn: Data de Cadastro
+
+		annotation SummarizationSetBy = Automatic
+
+	partition d_paciente = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\Utilizador\Documents\Obsidian\Second Brain\01 Projects\Conferences\Jornada de Dados\Golden Labs - Dataset\d_paciente.csv"),[Delimiter=",", Columns=7, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"ID Paciente", type text}, {"Data de Nascimento", type date}, {"Sexo", type text}, {"Bairro", type text}, {"Cidade", type text}, {"UF", type text}, {"Data de Cadastro", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

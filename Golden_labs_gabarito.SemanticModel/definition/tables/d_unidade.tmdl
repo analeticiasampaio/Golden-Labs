@@ -1,0 +1,88 @@
+table d_unidade
+	lineageTag: 25ddddfa-5cf8-4cff-a22b-21902c103eb5
+
+	column 'ID Unidade'
+		dataType: int64
+		formatString: 0
+		lineageTag: 31a0395a-4641-4b25-a95c-7b14dd45f832
+		summarizeBy: sum
+		sourceColumn: ID Unidade
+
+		annotation SummarizationSetBy = Automatic
+
+	column Unidade
+		dataType: string
+		lineageTag: 8305a3b4-a213-4857-a9c5-c2e0a9aaa4e2
+		summarizeBy: none
+		sourceColumn: Unidade
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tipo
+		dataType: string
+		lineageTag: 84b71843-f652-4f1a-8de1-579493c13413
+		summarizeBy: none
+		sourceColumn: Tipo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Bairro
+		dataType: string
+		lineageTag: af0ede96-8951-4795-87ed-5dcb4c88bf39
+		summarizeBy: none
+		sourceColumn: Bairro
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cidade
+		dataType: string
+		lineageTag: ce2994a9-d3d3-42cf-b239-656f7c6237ab
+		summarizeBy: none
+		sourceColumn: Cidade
+
+		annotation SummarizationSetBy = Automatic
+
+	column Zona
+		dataType: string
+		lineageTag: 9f7bbce4-5c9e-4831-921a-80721996f1a6
+		summarizeBy: none
+		sourceColumn: Zona
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Data de Inauguração'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f184474e-d30b-4866-9ac2-85036cf696c0
+		summarizeBy: none
+		sourceColumn: Data de Inauguração
+
+		variation Variation
+			isDefault
+			relationship: 122447b7-e070-4686-8e38-6dc4682f0a0c
+			defaultHierarchy: LocalDateTable_d32adc7a-c53d-4ab5-a023-4c7406e1d1f4.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Status
+		dataType: string
+		lineageTag: b4119385-0fc5-47ca-ad08-913943550980
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition d_unidade = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\Utilizador\Documents\Obsidian\Second Brain\01 Projects\Conferences\Jornada de Dados\Golden Labs - Dataset\d_unidade.csv"),[Delimiter=",", Columns=8, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"ID Unidade", Int64.Type}, {"Unidade", type text}, {"Tipo", type text}, {"Bairro", type text}, {"Cidade", type text}, {"Zona", type text}, {"Data de Inauguração", type date}, {"Status", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

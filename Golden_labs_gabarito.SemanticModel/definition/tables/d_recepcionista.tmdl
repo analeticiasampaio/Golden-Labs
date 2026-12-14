@@ -1,0 +1,105 @@
+table d_recepcionista
+	lineageTag: 2b4d07fc-cd36-4a31-a01f-a5445d33b080
+
+	column 'ID Recepcionista'
+		dataType: int64
+		formatString: 0
+		lineageTag: 2011a952-90fa-48bb-aa00-f39a01b4313d
+		summarizeBy: sum
+		sourceColumn: ID Recepcionista
+
+		annotation SummarizationSetBy = Automatic
+
+	column Recepcionista
+		dataType: string
+		lineageTag: 616df2b7-246a-45e9-83f9-54599c0f51cd
+		summarizeBy: none
+		sourceColumn: Recepcionista
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sexo
+		dataType: string
+		lineageTag: 46e54f69-3367-46b9-a777-9fa71fa680d1
+		summarizeBy: none
+		sourceColumn: Sexo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cargo
+		dataType: string
+		lineageTag: bf6360b4-c880-46c6-b59b-6ec1d5b5f55f
+		summarizeBy: none
+		sourceColumn: Cargo
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ID Unidade'
+		dataType: int64
+		formatString: 0
+		lineageTag: d089171d-c650-4de1-84ee-1883d3315ddf
+		summarizeBy: sum
+		sourceColumn: ID Unidade
+
+		annotation SummarizationSetBy = Automatic
+
+	column Turno
+		dataType: string
+		lineageTag: 74a7254a-502a-4172-b107-ea9d4f4be4b2
+		summarizeBy: none
+		sourceColumn: Turno
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Data de Admissão'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 1c7f2242-220d-4f84-b5d6-f5e5ab67a7f6
+		summarizeBy: none
+		sourceColumn: Data de Admissão
+
+		variation Variation
+			isDefault
+			relationship: 0006b440-9b99-405a-a57b-85edbdd1c5d5
+			defaultHierarchy: LocalDateTable_13ed4ca4-736e-4b14-bfac-e80768086ea2.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Data de Desligamento'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 69c4d340-f765-4d97-8ee0-2ac0ab1a0a8a
+		summarizeBy: none
+		sourceColumn: Data de Desligamento
+
+		variation Variation
+			isDefault
+			relationship: a1e6e89b-51fb-4a50-8a9b-af48f1c1ee20
+			defaultHierarchy: LocalDateTable_80afd137-ed7a-4a1b-a763-e721810955c6.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Status
+		dataType: string
+		lineageTag: bcd6a373-541a-400a-970b-37fa8a8629a5
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition d_recepcionista = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\Utilizador\Documents\Obsidian\Second Brain\01 Projects\Conferences\Jornada de Dados\Golden Labs - Dataset\d_recepcionista.csv"),[Delimiter=",", Columns=9, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"ID Recepcionista", Int64.Type}, {"Recepcionista", type text}, {"Sexo", type text}, {"Cargo", type text}, {"ID Unidade", Int64.Type}, {"Turno", type text}, {"Data de Admissão", type date}, {"Data de Desligamento", type date}, {"Status", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
