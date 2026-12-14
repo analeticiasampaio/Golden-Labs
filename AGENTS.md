@@ -8,7 +8,7 @@ O **Golden Labs** é um laboratório de análises clínicas do Rio de Janeiro: 9
 
 **O projeto:** um painel de gestão único em Power BI, para que a diretoria pare de discutir qual planilha está certa.
 **Quem pediu:** Henrique Vasconcelos (CEO) e Patrícia Lemos (CFO). **Quem constrói:** Mariana Rocha (BI), com você.
-**Fonte das regras:** a reunião de 14/12/2026 (`Transcripts (Raw)/`). A ata é a versão aprovada. Se este arquivo e um pedido entrarem em conflito, **pare e pergunte**.
+**Fonte das regras:** a reunião de 14/12/2026 (`Transcripts (Raw)/` e `Knowledge (Silver)/`). A ata é a versão aprovada. Se este arquivo e um pedido entrarem em conflito, **pare e pergunte**.
 
 ## Regras de ouro
 
@@ -55,13 +55,13 @@ Filtros em todas as páginas: período, unidade e convênio. Em todo título, o 
 ## Critério de aceite
 
 - Faturamento Faturado de 2025 = **R$ 4.237.874,85** (fechamento contábil da CFO). Se não bater, o modelo está errado.
-
+- % de laudos no prazo conferido à mão numa amostra.
 
 ## Onde está cada coisa
 
 | Pasta | O que tem |
 |---|---|
 | `*.csv` | Dados extraídos em 11/12/2026, período 02/01/2025 a 10/12/2026 |
-| `transcripts (raw)/` | Transcrição e ata da reunião com a diretoria |
-| `Knowledge (silver)/` | Regras detalhadas da knowledge base |
-| `skills/` | Como fazer: calendário, padrões do modelo, relatório, auditoria |
+| `Transcripts (Raw)/` | Transcrições cruas das reuniões (bronze) |
+| `Knowledge (Silver)/` | Atas e regras aprovadas (silver) |
+| `.claude/skills/` | Como fazer: `modelagem-de-dados`, `tabela-calendario` |
