@@ -64,11 +64,14 @@ table d_paciente
 		annotation UnderlyingDateTimeDataType = Date
 
 	hierarchy 'Cidade > Bairro'
+		lineageTag: adfa480b-8934-4859-99e4-4599cd36a9cb
 
 		level Cidade
+			lineageTag: 9011fa4d-fbe5-4390-8ad4-763e26eab712
 			column: Cidade
 
 		level Bairro
+			lineageTag: 9db25626-e3c2-4e76-87ed-36485ce14fb5
 			column: Bairro
 
 	partition d_paciente = m

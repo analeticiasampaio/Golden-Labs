@@ -1,4 +1,5 @@
 expression PastaDados = "C:\Users\Utilizador\Documents\Obsidian\Second Brain\01 Projects\Conferences\Jornada de Dados\Golden Labs - Dataset\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: e82ac43c-79b3-4bfd-83dc-67401295527e
 
 	annotation PBI_ResultType = Text
 
@@ -9,6 +10,7 @@ expression feriados_rj =
 		    Tipos = Table.TransformColumnTypes(Cabecalhos, {{"Data", type date}, {"Feriado", type text}, {"Abrangência", type text}})
 		in
 		    Tipos
+	lineageTag: aee7f90c-0e0d-4217-815c-5a39fc290a04
 
 	annotation PBI_ResultType = Table
 
