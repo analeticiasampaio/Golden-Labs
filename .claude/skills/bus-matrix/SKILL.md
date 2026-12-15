@@ -1,18 +1,19 @@
 ---
 name: bus-matrix
-description: Monta e atualiza o bus matrix e o catálogo de medidas do Golden Labs (a "base de métricas" em formato Excel), a partir do AGENTS.md, das atas e do modelo semântico. Para cada medida registra definição de negócio, cálculo, tabelas, colunas, grão, dimensões válidas, formato, página do painel e status. Use antes de criar medidas DAX, ou quando o pedido falar em bus matrix, catálogo de medidas, dicionário de métricas, base de métricas, KPIs ou rastreabilidade.
+description: Monta e atualiza o bus matrix e o catálogo de medidas do Golden Labs (a "base de métricas": CSV para o Git e um Excel formatado para o negócio ler), a partir do AGENTS.md, das atas e do modelo semântico. Para cada medida registra definição de negócio, cálculo, tabelas, colunas, grão, dimensões válidas, formato, página do painel e status. Use antes de criar medidas DAX, ou quando o pedido falar em bus matrix, catálogo de medidas, dicionário de métricas, base de métricas, KPIs ou rastreabilidade.
 ---
 
 # Bus matrix e catálogo de medidas: Golden Labs
 
-Antes de escrever qualquer DAX, toda medida precisa estar **definida, aprovada e ligada a uma pergunta de negócio**. Esta skill gera dois arquivos em `Knowledge (Silver)/`:
+Antes de escrever qualquer DAX, toda medida precisa estar **definida, aprovada e ligada a uma pergunta de negócio**. Esta skill gera três arquivos em `Knowledge (Silver)/`:
 
 | Arquivo | O que é | Para quem |
 |---|---|---|
 | `bus-matrix.md` | Os processos de negócio × as dimensões, com o grão de cada processo | Visão do modelo: quem cruza com quem |
-| `catalogo-de-medidas.csv` | Uma linha por medida, com tudo que é preciso para construir e conferir | A "base de métricas": abre no Excel, vai para o Git, alimenta a etapa de DAX |
+| `catalogo-de-medidas.csv` | Uma linha por medida, com tudo que é preciso para construir e conferir | A "base de métricas": a **fonte da verdade**, vai para o Git e alimenta a etapa de DAX |
+| `catalogo-de-medidas.xlsx` | O mesmo catálogo formatado para leitura, gerado a partir do CSV | O negócio (diretoria, gerentes): ler, revisar e aprovar |
 
-O catálogo é CSV (e não `.xlsx`) pelo mesmo motivo que o PBIP substitui o PBIX: **texto tem diff no Git**. Abre no Excel com dois cliques. Se a pessoa pedir um `.xlsx`, gere a partir do CSV, sem mudar o conteúdo.
+O CSV é a fonte da verdade pelo mesmo motivo que o PBIP substitui o PBIX: **texto tem diff no Git**. O `.xlsx` é só a versão de leitura para o negócio: **nunca edite o `.xlsx` à mão** e nunca escreva conteúdo que não esteja no CSV. Ele é sempre gerado de novo pelo script `gerar_excel.py`, depois de cada mudança no CSV ou no `bus-matrix.md`.
 
 ## Fontes, nesta ordem
 
@@ -116,6 +117,33 @@ Regras de preenchimento:
 - DAX no rascunho em inglês, com vírgula como separador de argumentos.
 - Ordenado por `ID`.
 
+## O Excel para o negócio
+
+Depois de gravar o CSV e o `bus-matrix.md`, gere o Excel. Na raiz do repositório:
+
+```bash
+python .claude/skills/bus-matrix/gerar_excel.py
+```
+
+O script lê `catalogo-de-medidas.csv` e a seção `## 2. A matriz` do `bus-matrix.md` e grava `catalogo-de-medidas.xlsx` com cinco abas:
+
+| Aba | O que mostra |
+|---|---|
+| `Leia-me` | O que é o catálogo, a fonte das regras, a data de geração, o aviso "não edite" e a contagem por status |
+| `Medidas` | A visão do negócio, sem DAX nem nome de coluna: ID, Medida, Página, Definição, Pergunta, Cálculo, Filtros e exceções, Dono, Status, Valor de referência, Observações |
+| `Pendências` | Medidas `Pendente` e as que dependem de coluna ou objeto a criar: é a pauta de aprovação com a diretoria |
+| `Bus matrix` | A matriz processo × dimensão (X em verde, — em cinza) |
+| `Detalhe técnico` | Todas as 25 colunas do CSV, incluindo o rascunho DAX, para a equipe de BI |
+
+Formatação fixa: Arial, cabeçalho azul com filtro, painel congelado, texto quebrado, status colorido (Pendente amarelo, Aprovada verde, Criada azul, Validada verde-escuro) e impressão em paisagem na largura da página.
+
+Regras:
+
+- **Se mudar o CSV ou o bus matrix, gere o Excel de novo** no mesmo passo. CSV e Excel nunca ficam fora de sincronia no commit.
+- Se o script falhar (CSV vazio, coluna renomeada), corrija o CSV. Não contorne gravando o Excel por outro caminho.
+- Mudar o layout do Excel é mudar o `gerar_excel.py`, não o arquivo gerado.
+- Comentário do negócio que chegar pelo Excel volta para o CSV, pela equipe de BI.
+
 ## Passo 5: rastreabilidade
 
 Antes de entregar, confira nos dois sentidos:
@@ -126,9 +154,9 @@ Antes de entregar, confira nos dois sentidos:
 
 ## Gate: como entregar
 
-1. Gere ou atualize `Knowledge (Silver)/bus-matrix.md` e `Knowledge (Silver)/catalogo-de-medidas.csv`.
+1. Gere ou atualize `Knowledge (Silver)/bus-matrix.md` e `Knowledge (Silver)/catalogo-de-medidas.csv`, e depois rode `gerar_excel.py` para gerar `Knowledge (Silver)/catalogo-de-medidas.xlsx`. Confira a saída do script: o número de medidas tem que bater com as linhas do CSV.
 2. No chat, mostre um resumo: o bus matrix e uma tabela curta **ID | Medida | Definição | Página | Status**.
 3. Liste **"Preciso da sua confirmação"**: toda medida `Pendente`, toda definição ambígua e toda coluna que ainda não existe no modelo.
 4. Na atualização de um catálogo existente, liste o que mudou: medidas novas, definições alteradas e medidas removidas. **Definição alterada de medida já criada é change request**: avise quais medidas DAX precisam ser refeitas.
-5. Só depois da aprovação, mude o `Status` para `Aprovada`. A etapa de DAX só constrói medidas aprovadas.
+5. Só depois da aprovação, mude o `Status` para `Aprovada` no CSV e gere o Excel de novo. A etapa de DAX só constrói medidas aprovadas.
 6. Sugira o commit, por exemplo: `conhecimento: bus matrix e catálogo de medidas v1`.
