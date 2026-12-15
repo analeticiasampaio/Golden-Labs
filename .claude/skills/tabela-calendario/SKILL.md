@@ -9,7 +9,8 @@ A calendário do Golden Labs tem sempre o mesmo formato. Não invente outro: use
 
 - **Dia útil** = segunda a sexta, fora dos feriados de `feriados_rj`. Sábado abre até o meio-dia, mas **não é dia útil**. O laboratório fecha em todos os feriados da lista, inclusive ponto facultativo.
 - **Dias úteis entre duas datas** = `Índice Dia Útil` da data final − `Índice Dia Útil` da data inicial. É a base do **Laudo no Prazo** e da **meta proporcional** do mês aberto.
-- **Período:** anos completos, de 01/01 do primeiro ano a 31/12 do último ano com dado. Hoje: **2025-01-01 a 2026-12-31**. Se os dados mudarem, confira o primeiro e o último ano em `f_atendimento` e `f_meta` e ajuste os dois parâmetros.
+- **Período:** anos completos, cobrindo atendimentos, metas e datas previstas de recebimento. Hoje: **2025-01-01 a 2027-12-31**; o limite conservador dos recebimentos é 09/04/2027 (10/12/2026 + prazo máximo de 120 dias). Se os dados ou prazos mudarem, confira as datas de `f_atendimento` e `f_meta` e o maior prazo em `d_convenio`; ajuste os parâmetros para incluir o último ano necessário. Confira também os feriados para todos os anos abrangidos.
+- **Recebimento potencialmente incompleto:** de 01/01 a 30/04/2025, a ausência de atendimentos de 2024 pode afetar o Faturamento Recebido, considerando o prazo máximo de 120 dias. O indicador na calendário não recupera o histórico nem cria alertas automáticos; medidas e visuais, inclusive totais que incluam essas datas, precisam indicar a limitação. Revise o período sinalizado se o histórico ou os prazos mudarem.
 
 ## Antes de editar
 
@@ -38,7 +39,7 @@ expression feriados_rj =
 
 ## Passo 2: a tabela `Calendário`
 
-Crie `tables/Calendário.tmdl` com o conteúdo abaixo e adicione `ref table Calendário` em `model.tmdl`. Se já existir uma `Calendário`, substitua o arquivo inteiro.
+Crie `tables/Calendário.tmdl` com o conteúdo abaixo e adicione `ref table Calendário` em `model.tmdl`. Se já existir uma `Calendário`, adapte a tabela existente preservando seus `lineageTag`, medidas, relacionamentos e outras personalizações compatíveis.
 
 ```tmdl
 table Calendário
@@ -161,6 +162,13 @@ table Calendário
 		summarizeBy: none
 		sourceColumn: Índice Dia Útil
 
+	/// Indica datas de janeiro a abril de 2025 cujo Faturamento Recebido pode estar incompleto por falta de atendimentos de 2024, considerando o prazo contratual máximo de 120 dias. Não garante a integridade de outros períodos nem gera alerta automático nos visuais.
+	column 'Recebimento Potencialmente Incompleto'
+		dataType: boolean
+		formatString: """Sim"";""Sim"";""Não"""
+		summarizeBy: none
+		sourceColumn: Recebimento Potencialmente Incompleto
+
 	hierarchy 'Ano > Trimestre > Mês > Dia'
 
 		level Ano
@@ -179,9 +187,9 @@ table Calendário
 		mode: import
 		source =
 				let
-				    // Período: anos completos com dado. Ajuste aqui se os dados mudarem.
+				    // Período: anos completos, incluindo recebimentos previstos.
 				    DataInicio = #date(2025, 1, 1),
-				    DataFim = #date(2026, 12, 31),
+				    DataFim = #date(2027, 12, 31),
 				    Capitalizar = (t as text) as text => Text.Upper(Text.Start(t, 1)) & Text.Middle(t, 1),
 				    Feriados = Table.Buffer(Table.Distinct(feriados_rj, {"Data"})),
 				    Datas = List.Dates(DataInicio, Duration.Days(DataFim - DataInicio) + 1, #duration(1, 0, 0, 0)),
@@ -206,7 +214,8 @@ table Calendário
 				    DiaUtil = Table.AddColumn(EFeriado, "Dia Útil", each not [Fim de Semana] and not [É Feriado], type logical),
 				    DiasUteis = List.Buffer(Table.SelectRows(DiaUtil, each [Dia Útil])[Data]),
 				    IndiceDiaUtil = Table.AddColumn(DiaUtil, "Índice Dia Útil", each List.Count(List.Select(DiasUteis, (d) => d <= [Data])), Int64.Type),
-				    Ordenada = Table.Sort(IndiceDiaUtil, {{"Data", Order.Ascending}})
+				    RecebimentoIncompleto = Table.AddColumn(IndiceDiaUtil, "Recebimento Potencialmente Incompleto", each [Data] >= #date(2025, 1, 1) and [Data] <= #date(2025, 4, 30), type logical),
+				    Ordenada = Table.Sort(RecebimentoIncompleto, {{"Data", Order.Ascending}})
 				in
 				    Ordenada
 
@@ -254,8 +263,10 @@ Se o atendimento foi num sábado, o índice é o da sexta anterior, então a con
 
 1. Antes de editar, diga o que vai criar, apagar e mudar, arquivo por arquivo, e espere a aprovação.
 2. Depois de editar, peça para a pessoa abrir o PBIP no Desktop e conferir:
-   - a Calendário aparece com o ícone de tabela de datas e vai de 01/01/2025 a 31/12/2026 (730 linhas);
+   - a Calendário aparece com o ícone de tabela de datas e vai de 01/01/2025 a 31/12/2027 (1.095 linhas);
    - **Carnaval 2026** (16 e 17/02) e **Corpus Christi 2026** (04/06) têm `Dia Útil = Não`;
+   - **Carnaval 2027** (08 e 09/02) e **Corpus Christi 2027** (27/05) têm `Dia Útil = Não`;
+   - `Recebimento Potencialmente Incompleto` é `Sim` em 01/01 e 30/04/2025 e `Não` em 01/05/2025;
    - um visual por `Ano Mês` mostra os meses em ordem (jan, fev, mar…), não em ordem alfabética;
    - `feriados_rj` não aparece mais na lista de tabelas.
 3. Peça para conferir o diff no Git e sugira o commit: `modelo: tabela calendário com feriados RJ e dia útil`.
