@@ -1,0 +1,72 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "157ae6a9ecc148990f0e",
+  "position": {
+    "x": 960,
+    "y": 130,
+    "z": 5,
+    "height": 900,
+    "width": 940,
+    "tabOrder": 5
+  },
+  "visual": {
+    "visualType": "pieChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "d_convenio"
+                    }
+                  },
+                  "Property": "Categoria do Plano"
+                }
+              },
+              "queryRef": "d_convenio.Categoria do Plano",
+              "nativeQueryRef": "Categoria do Plano",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Pacientes Atendidos"
+                }
+              },
+              "queryRef": "_Medidas.Pacientes Atendidos",
+              "nativeQueryRef": "Pacientes Atendidos"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Contagens de pacientes atendidos por categoria do plano'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
