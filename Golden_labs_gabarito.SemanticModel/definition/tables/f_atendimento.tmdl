@@ -119,6 +119,78 @@ table f_atendimento
 
 		annotation UnderlyingDateTimeDataType = Date
 
+	/// Idade do paciente na data do atendimento, não a idade de hoje
+	column 'Idade no Atendimento' =
+			VAR Nascimento = RELATED ( d_paciente[Data de Nascimento] )
+			VAR Atendimento = f_atendimento[Data Atendimento]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( Nascimento ),
+			        YEAR ( Atendimento ) - YEAR ( Nascimento )
+			            - IF (
+			                DATE ( YEAR ( Atendimento ), MONTH ( Nascimento ), DAY ( Nascimento ) ) > Atendimento,
+			                1,
+			                0
+			            )
+			    )
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b82f9f3b-d12e-4003-b6e2-a5c517aa2b71
+		summarizeBy: none
+
+	/// Faixa de idade na data do atendimento: 0-17, 18-39, 40-59, 60+
+	column 'Faixa Etária' =
+			SWITCH (
+			    TRUE (),
+			    ISBLANK ( f_atendimento[Idade no Atendimento] ), BLANK (),
+			    f_atendimento[Idade no Atendimento] < 18, "0-17",
+			    f_atendimento[Idade no Atendimento] < 40, "18-39",
+			    f_atendimento[Idade no Atendimento] < 60, "40-59",
+			    "60+"
+			)
+		dataType: string
+		lineageTag: 6a66fcac-8116-497a-ac2e-327838653991
+		summarizeBy: none
+
+	/// Dias úteis entre o atendimento e a liberação do laudo
+	column 'Dias Úteis até a Liberação' =
+			VAR IndiceAtendimento =
+			    LOOKUPVALUE (
+			        'Calendário'[Índice Dia Útil],
+			        'Calendário'[Data],
+			        f_atendimento[Data Atendimento]
+			    )
+			VAR IndiceLiberacao =
+			    LOOKUPVALUE (
+			        'Calendário'[Índice Dia Útil],
+			        'Calendário'[Data],
+			        f_atendimento[Data Liberação]
+			    )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( f_atendimento[Data Liberação] ),
+			        IndiceLiberacao - IndiceAtendimento
+			    )
+		dataType: int64
+		formatString: 0
+		lineageTag: f1b93328-d1d8-404f-a874-a307d1632d59
+		summarizeBy: none
+
+	/// O laudo saiu dentro do prazo do exame, em dias úteis
+	column 'Laudo no Prazo' =
+			IF (
+			    RELATED ( d_procedimento[Setor] ) <> "Atendimento"
+			        && f_atendimento[Qtde Item] > 0
+			        && NOT ISBLANK ( f_atendimento[Data Liberação] ),
+			    f_atendimento[Dias Úteis até a Liberação]
+			        <= RELATED ( d_procedimento[Prazo (dias úteis)] )
+			)
+		dataType: boolean
+		formatString: """Sim"";""Sim"";""Não"""
+		lineageTag: f0f98e18-4e29-46f4-ba54-5745fcc98f97
+		summarizeBy: none
+
 	partition f_atendimento = m
 		mode: import
 		source =
