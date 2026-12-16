@@ -2,6 +2,157 @@
 table _Medidas
 	lineageTag: a2f21f4a-cda0-40d5-88c0-191941ee51fb
 
+	/// Uma visita: o paciente chega, a recepção abre a ficha. Cinco exames na mesma visita = um atendimento
+	measure Atendimentos = DISTINCTCOUNT ( f_atendimento[ID Atendimento] )
+		formatString: #,0
+		displayFolder: Volume
+		lineageTag: f2f5a18e-32a4-45e7-bdc6-c55ac10fa554
+
+		annotation CatalogoID = M01
+
+	/// Soma da quantidade de exames, sem as taxas. Quantidade 0 = cancelado
+	measure 'Exames Realizados' =
+			CALCULATE (
+			    SUM ( f_atendimento[Qtde Item] ),
+			    KEEPFILTERS ( d_procedimento[Setor] <> "Atendimento" )
+			)
+		formatString: #,0
+		displayFolder: Volume
+		lineageTag: 604566d8-d5af-4a50-84f6-3ab106d33efe
+
+		annotation CatalogoID = M02
+
+	/// Valor cobrado, pela data do atendimento. É o número do CEO e a base da meta
+	measure 'Faturamento Faturado' = SUM ( f_atendimento[Valor] )
+		formatString: \R$ #,0.00
+		displayFolder: Faturamento
+		lineageTag: 6013e793-6178-4886-b7ba-68456ab49e3c
+
+		annotation CatalogoID = M03
+
+	/// O mesmo valor cobrado, contado na data em que o dinheiro entra no caixa: data do atendimento + prazo de pagamento do convênio
+	measure 'Faturamento Recebido' =
+			VAR DatasVisiveis = VALUES ( 'Calendário'[Data] )
+			RETURN
+			    CALCULATE (
+			        SUMX (
+			            f_atendimento,
+			            IF (
+			                f_atendimento[Data Atendimento]
+			                    + RELATED ( d_convenio[Prazo de Pagamento (dias)] )
+			                    IN DatasVisiveis,
+			                f_atendimento[Valor]
+			            )
+			        ),
+			        REMOVEFILTERS ( 'Calendário' )
+			    )
+		formatString: \R$ #,0.00
+		displayFolder: Faturamento
+		lineageTag: 030df0f5-3276-47d6-ab5c-f61cc09ca8d5
+
+		annotation CatalogoID = M04
+
+	/// Pacientes que vieram pelo menos uma vez no período
+	measure 'Pacientes Atendidos' =
+			VAR Pacientes = DISTINCTCOUNT ( f_atendimento[ID Paciente] )
+			RETURN IF ( Pacientes < 10, BLANK (), Pacientes )
+		formatString: #,0
+		displayFolder: Pacientes
+		lineageTag: 10a1f71c-7e3d-4935-a71e-ea8113e5ed04
+
+		annotation CatalogoID = M05
+
+	/// Paciente com data de cadastro no período e pelo menos um atendimento no mesmo período. Cadastro sem atendimento não é paciente, é intenção
+	measure 'Pacientes Novos' =
+			VAR Inicio = MIN ( 'Calendário'[Data] )
+			VAR Fim = MAX ( 'Calendário'[Data] )
+			VAR Pacientes =
+			    CALCULATE (
+			        DISTINCTCOUNT ( f_atendimento[ID Paciente] ),
+			        KEEPFILTERS (
+			            d_paciente[Data de Cadastro] >= Inicio
+			                && d_paciente[Data de Cadastro] <= Fim
+			        )
+			    )
+			RETURN IF ( Pacientes < 10, BLANK (), Pacientes )
+		formatString: #,0
+		displayFolder: Pacientes
+		lineageTag: 50fce6db-f2cd-4c8b-aa18-b08f875b68c4
+
+		annotation CatalogoID = M07
+
+	/// Meta mensal de faturamento por unidade, sobre o Faturado (o gerente não controla quando o convênio paga)
+	measure 'Meta Faturamento' = SUM ( f_meta[Meta Faturamento] )
+		formatString: \R$ #,0.00
+		displayFolder: Metas
+		lineageTag: 23c3dab7-c80b-40ad-8158-2e2d3e9f49ca
+
+		annotation CatalogoID = M08
+
+	/// Meta mensal de atendimentos (visitas, não exames) por unidade
+	measure 'Meta Atendimentos' = SUM ( f_meta[Meta Atendimentos] )
+		formatString: #,0
+		displayFolder: Metas
+		lineageTag: 9dadbbe9-ef95-45f2-a87b-b9dc1f18ea03
+
+		annotation CatalogoID = M09
+
+	/// Laudos já entregues no período, pela data da liberação
+	measure 'Laudos Liberados' =
+			CALCULATE (
+			    COUNTROWS ( f_atendimento ),
+			    USERELATIONSHIP ( f_atendimento[Data Liberação], 'Calendário'[Data] ),
+			    KEEPFILTERS ( d_procedimento[Setor] <> "Atendimento" ),
+			    KEEPFILTERS ( f_atendimento[Qtde Item] > 0 ),
+			    KEEPFILTERS ( NOT ISBLANK ( f_atendimento[Data Liberação] ) )
+			)
+		formatString: #,0
+		displayFolder: Laudos
+		lineageTag: 7230839d-4bb4-4fde-824c-4e6970614407
+
+		annotation CatalogoID = M10
+
+	/// Laudos liberados em até o prazo do exame, em dias úteis
+	measure 'Laudos no Prazo' =
+			CALCULATE (
+			    COUNTROWS ( f_atendimento ),
+			    USERELATIONSHIP ( f_atendimento[Data Liberação], 'Calendário'[Data] ),
+			    KEEPFILTERS ( d_procedimento[Setor] <> "Atendimento" ),
+			    KEEPFILTERS ( f_atendimento[Qtde Item] > 0 ),
+			    KEEPFILTERS ( f_atendimento[Laudo no Prazo] = TRUE () )
+			)
+		formatString: #,0
+		displayFolder: Laudos
+		lineageTag: 3ef7837c-fc2b-4160-b992-704232f87508
+
+		annotation CatalogoID = M11
+
+	/// Laudos ainda não liberados. Pendente não é atrasado, mas aparece à parte para ninguém esquecer
+	measure 'Laudos Pendentes' =
+			CALCULATE (
+			    COUNTROWS ( f_atendimento ),
+			    KEEPFILTERS ( d_procedimento[Setor] <> "Atendimento" ),
+			    KEEPFILTERS ( f_atendimento[Qtde Item] > 0 ),
+			    KEEPFILTERS ( ISBLANK ( f_atendimento[Data Liberação] ) )
+			)
+		formatString: #,0
+		displayFolder: Laudos
+		lineageTag: ce5f0cb8-44ca-4bb5-9ebe-0a2b8964553d
+
+		annotation CatalogoID = M12
+
+	/// Último dia com atendimentos na base. Define o mês aberto
+	measure 'Data Última Atualização' =
+			CALCULATE (
+			    MAX ( f_atendimento[Data Atendimento] ),
+			    REMOVEFILTERS ()
+			)
+		formatString: dd/mm/yyyy
+		displayFolder: Auxiliar
+		lineageTag: c303cb3f-ad31-47dd-8eac-5d471b367e04
+
+		annotation CatalogoID = M13
+
 	column Medidas
 		isHidden
 		isNameInferred
